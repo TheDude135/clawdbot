@@ -11,7 +11,6 @@ import { resolveAgentTimeoutMs } from "../../agents/timeout.js";
 import { DEFAULT_AGENT_WORKSPACE_DIR, ensureAgentWorkspace } from "../../agents/workspace.js";
 import { type OpenClawConfig, loadConfig } from "../../config/config.js";
 import { createInternalHookEvent, triggerInternalHook } from "../../hooks/internal-hooks.js";
-import { enqueueSystemEvent } from "../../infra/system-events.js";
 import { applyLinkUnderstanding } from "../../link-understanding/apply.js";
 import { applyMediaUnderstanding } from "../../media-understanding/apply.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -170,12 +169,6 @@ export async function getReplyFromConfig(
       cfg,
     });
     await triggerInternalHook(hookEvent);
-
-    // SESSION-001b: Prompt agent to recall previous session context
-    enqueueSystemEvent(
-      "Session auto-reset (daily/idle). Previous conversation context was saved to memory. Before responding, run memory_search to recall what was being discussed in this topic.",
-      { sessionKey },
-    );
   }
 
   await applyResetModelOverride({
